@@ -1,0 +1,140 @@
+/*
+ * Workspace Switch Bubble
+ *
+ * In compact mode (sidebar hidden), briefly shows the workspace icons in a
+ * small bubble in the lower-left corner when switching workspaces, styled
+ * like the link-hover status bubble. The target workspace is highlighted.
+ *
+ * How it works:
+ * - Zen sets [animating-background] on #navigator-toolbox for the duration of
+ *   a workspace switch (~250ms, also during trackpad swipes), and moves
+ *   [active] to the target workspace button before that.
+ * - While the sidebar is hidden we lift the real #zen-workspaces-button out of
+ *   the sidebar with position: fixed. The hidden sidebar is moved with
+ *   `translate`, which makes it the containing block for fixed children, so the
+ *   offsets below cancel out that translate.
+ * - Visibility is driven by a registered custom property (--wsb-shown). It is 0
+ *   by default everywhere, so hiding the sidebar after a hover (0 -> 0) never
+ *   triggers the delayed fade; only the end of a switch (1 -> 0) does.
+ */
+
+@property --wsb-shown {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:root[zen-compact-mode="true"]:not([customizing], [inDOMFullscreen="true"])
+  #navigator-toolbox:not(
+    [animate="true"],
+    [zen-has-hover],
+    [zen-user-show],
+    [zen-has-empty-tab],
+    [flash-popup],
+    [has-popup-menu],
+    [movingtab],
+    [zen-compact-mode-active]
+  )
+  #zen-workspaces-button:not([dont-show="true"]) {
+  /* Distance from the window edge, matching the link status bubble */
+  --wsb-offset: calc(var(--zen-element-separation) + var(--zen-space-6, 6px));
+  --wsb-hold: var(--mod-wsbubble-hold, 700ms);
+  --wsb-button-size: 28px;
+  --wsb-padding: 4px;
+  --wsb-active-bg: var(
+    --mod-wsbubble-active_bg,
+    color-mix(in srgb, var(--zen-primary-color) 55%, light-dark(white, rgba(255, 255, 255, 0.25)))
+  );
+
+  position: fixed !important;
+  z-index: 2 !important;
+  top: auto !important;
+  bottom: calc(var(--wsb-offset) - var(--zen-compact-float) / 2) !important;
+  left: calc(100% + var(--wsb-offset) - var(--zen-compact-float) / 2 - 1px) !important;
+  right: auto !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  width: max-content !important;
+  max-width: calc(100vw - 2 * var(--wsb-offset)) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: var(--wsb-padding) !important;
+  gap: 2px !important;
+  overflow: hidden !important;
+
+  /* Same look as #statuspanel-label */
+  color-scheme: var(--toolbar-color-scheme) !important;
+  background: color-mix(in srgb, var(--zen-primary-color), light-dark(white, black) 70%) !important;
+  border: 1px solid var(--zen-statuspanel-border-color) !important;
+  border-radius: calc(var(--toolbarbutton-border-radius) + var(--wsb-padding)) !important;
+  color: var(--zen-color-contrast-80) !important;
+
+  pointer-events: none !important;
+  visibility: visible !important;
+  opacity: var(--wsb-shown) !important;
+  translate: 0 calc((1 - var(--wsb-shown)) * 4px) !important;
+  transition: --wsb-shown 200ms ease var(--wsb-hold) !important;
+
+  & toolbarbutton {
+    width: var(--wsb-button-size) !important;
+    min-width: var(--wsb-button-size) !important;
+    max-width: var(--wsb-button-size) !important;
+    height: var(--wsb-button-size) !important;
+    margin: 0 !important;
+    scale: 1 !important;
+    background-color: transparent !important;
+    filter: grayscale(1) !important;
+    opacity: 0.55 !important;
+
+    /* Overflow mode collapses inactive spaces to dots; always show icons here */
+    &::after {
+      display: none !important;
+    }
+
+    & .zen-workspace-icon {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    &[active="true"] {
+      background-color: var(--wsb-active-bg) !important;
+      filter: grayscale(0) !important;
+      opacity: 1 !important;
+    }
+  }
+}
+
+/* Mirror to the lower-right corner when the sidebar is on the right */
+:root[zen-compact-mode="true"][zen-right-side="true"]:not([customizing], [inDOMFullscreen="true"])
+  #navigator-toolbox:not(
+    [animate="true"],
+    [zen-has-hover],
+    [zen-user-show],
+    [zen-has-empty-tab],
+    [flash-popup],
+    [has-popup-menu],
+    [movingtab],
+    [zen-compact-mode-active]
+  )
+  #zen-workspaces-button:not([dont-show="true"]) {
+  left: auto !important;
+  right: calc(100% + var(--wsb-offset) - var(--zen-compact-float) / 2 - 1px) !important;
+}
+
+/* Show while a switch is in progress; fades out --wsb-hold after it ends */
+:root[zen-compact-mode="true"]:not([customizing], [inDOMFullscreen="true"])
+  #navigator-toolbox[animating-background]:not(
+    [animate="true"],
+    [zen-has-hover],
+    [zen-user-show],
+    [zen-has-empty-tab],
+    [flash-popup],
+    [has-popup-menu],
+    [movingtab],
+    [zen-compact-mode-active]
+  )
+  #zen-workspaces-button:not([dont-show="true"]) {
+  --wsb-shown: 1 !important;
+  transition: none !important;
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "property": "mod.wsbubble.hold",
+    "label": "How long the bubble stays after switching (CSS time, e.g. 700ms)",
+    "type": "string",
+    "defaultValue": "700ms",
+    "placeholder": "700ms"
+  },
+  {
+    "property": "mod.wsbubble.active_bg",
+    "label": "Background of the target workspace icon (any CSS color)",
+    "type": "string",
+    "defaultValue": "",
+    "placeholder": "e.g. #ffffff40"
+  }
+]
